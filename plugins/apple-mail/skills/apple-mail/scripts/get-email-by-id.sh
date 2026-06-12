@@ -14,7 +14,6 @@ if [ -z "$IDS" ]; then
     exit 1
 fi
 
-# Build the AppleScript dynamically
 if [ "$INCLUDE_CONTENT" = "true" ]; then
     CONTENT_PART='set msgContent to content of msg'
 else
@@ -33,41 +32,37 @@ tell application "Mail"
     set targetIds to {$IDS}
     try
         set theMailbox to $ACCOUNT_PART
-        set allMessages to messages of theMailbox
-
         repeat with targetId in targetIds
-            repeat with msg in allMessages
-                if id of msg is targetId then
-                    set msgId to id of msg
-                    set msgSubject to subject of msg
-                    set msgSender to sender of msg
-                    set msgDate to date sent of msg
-                    set msgRead to read status of msg
-                    $CONTENT_PART
+            set msgList to (messages of theMailbox whose id is targetId)
+            if (count of msgList) > 0 then
+                set msg to item 1 of msgList
+                set msgId to id of msg
+                set msgSubject to subject of msg
+                set msgSender to sender of msg
+                set msgDate to date sent of msg
+                set msgRead to read status of msg
+                $CONTENT_PART
 
-                    -- Get recipients
-                    set toList to ""
-                    repeat with r in to recipients of msg
-                        set toList to toList & address of r & ","
-                    end repeat
-                    if toList is not "" then set toList to text 1 thru -2 of toList
+                set toList to ""
+                repeat with r in to recipients of msg
+                    set toList to toList & address of r & ","
+                end repeat
+                if toList is not "" then set toList to text 1 thru -2 of toList
 
-                    set ccList to ""
-                    repeat with r in cc recipients of msg
-                        set ccList to ccList & address of r & ","
-                    end repeat
-                    if ccList is not "" then set ccList to text 1 thru -2 of ccList
+                set ccList to ""
+                repeat with r in cc recipients of msg
+                    set ccList to ccList & address of r & ","
+                end repeat
+                if ccList is not "" then set ccList to text 1 thru -2 of ccList
 
-                    set bccList to ""
-                    repeat with r in bcc recipients of msg
-                        set bccList to bccList & address of r & ","
-                    end repeat
-                    if bccList is not "" then set bccList to text 1 thru -2 of bccList
+                set bccList to ""
+                repeat with r in bcc recipients of msg
+                    set bccList to bccList & address of r & ","
+                end repeat
+                if bccList is not "" then set bccList to text 1 thru -2 of bccList
 
-                    set results to results & msgId & "<<>>" & msgSubject & "<<>>" & msgSender & "<<>>" & toList & "<<>>" & ccList & "<<>>" & bccList & "<<>>" & (msgDate as string) & "<<>>" & msgRead & "<<>>" & msgContent & "|||"
-                    exit repeat -- Found the message, move to next ID
-                end if
-            end repeat
+                set results to results & msgId & "<<>>" & msgSubject & "<<>>" & msgSender & "<<>>" & toList & "<<>>" & ccList & "<<>>" & bccList & "<<>>" & (msgDate as string) & "<<>>" & msgRead & "<<>>" & msgContent & "|||"
+            end if
         end repeat
     on error errMsg
         return "ERROR:" & errMsg

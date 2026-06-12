@@ -1,5 +1,5 @@
 #!/bin/bash
-# Search emails by query
+# Search emails by query (subject and sender only — no content scan to avoid timeouts)
 # Usage: ./search-emails.sh <query> [account] [mailbox] [limit]
 # Output: id<<>>subject<<>>sender<<>>to<<>>cc<<>>bcc<<>>dateSent<<>>isRead|||...
 
@@ -38,7 +38,7 @@ tell application "Mail"
         repeat with mb in searchMailboxes
             if foundCount >= $LIMIT then exit repeat
 
-            set msgList to (messages of mb whose subject contains searchQuery or sender contains searchQuery or content contains searchQuery)
+            set msgList to (messages of mb whose subject contains searchQuery or sender contains searchQuery)
             repeat with msg in msgList
                 if foundCount >= $LIMIT then exit repeat
 
